@@ -25,7 +25,12 @@ app.use(
 );
 
 app.use(express.json());
-
+// Documentation de l'API (Swagger UI) : en développement seulement.
+// Import à la demande : en production, ce code n'est jamais chargé.
+if (env.NODE_ENV === 'development') {
+  const { docsRouter } = await import('./docs/docs.router.js');
+  app.use('/api/docs', docsRouter);
+}
 app.use('/api', apiRouter);
 
 app.use(notFound);
