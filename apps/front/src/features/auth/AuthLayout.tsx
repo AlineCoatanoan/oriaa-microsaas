@@ -2,6 +2,7 @@ import { ShieldCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
 import illustration from '@/assets/login-illustration.svg';
 import logo from '@/assets/logo.svg';
+import { LegalLinks } from '@/components/layout/LegalLinks';
 
 /**
  * Mise en page des pages sans connexion (connexion, mot de passe oublié) :
@@ -47,18 +48,23 @@ export function AuthLayout({
         </p>
       </aside>
 
-      <main className="flex flex-1 items-center justify-center p-4">
-        <div className="w-full max-w-md space-y-8 rounded-3xl bg-page p-6 md:p-10">
-          <div className="flex items-center justify-center gap-2 lg:hidden">
-            <img src={logo} alt="" width={36} height={31} />
-            <span className="font-title text-2xl font-semibold text-structure">
-              Oriaa
-            </span>
-          </div>
+      <div className="flex flex-1 flex-col">
+        <main className="flex flex-1 items-center justify-center p-4">
+          <div className="w-full max-w-md space-y-8 rounded-3xl bg-page p-6 md:p-10">
+            <div className="flex items-center justify-center gap-2 lg:hidden">
+              <img src={logo} alt="" width={36} height={31} />
+              <span className="font-title text-2xl font-semibold text-structure">
+                Oriaa
+              </span>
+            </div>
 
-          {children}
-        </div>
-      </main>
+            {children}
+          </div>
+        </main>
+        <footer className="p-4 text-sm text-interaction">
+          <LegalLinks />
+        </footer>
+      </div>
     </div>
   );
 }

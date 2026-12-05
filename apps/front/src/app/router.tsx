@@ -32,6 +32,28 @@ export const routes: RouteObject[] = [
     hydrateFallbackElement: <LoadingState className="min-h-dvh" />,
     children: [
       { path: '/login', element: <LoginPage /> },
+      // Pages légales : publiques, chargées à la demande
+      {
+        path: '/mentions-legales',
+        lazy: () =>
+          import('@/features/legal/LegalNoticePage').then(
+            ({ LegalNoticePage }) => ({ Component: LegalNoticePage }),
+          ),
+      },
+      {
+        path: '/confidentialite',
+        lazy: () =>
+          import('@/features/legal/PrivacyPage').then(({ PrivacyPage }) => ({
+            Component: PrivacyPage,
+          })),
+      },
+      {
+        path: '/accessibilite',
+        lazy: () =>
+          import('@/features/legal/AccessibilityPage').then(
+            ({ AccessibilityPage }) => ({ Component: AccessibilityPage }),
+          ),
+      },
       // Mot de passe oublié : pages publiques, chargées à la demande
       {
         path: '/forgot-password',
