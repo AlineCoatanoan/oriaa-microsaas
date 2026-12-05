@@ -1,4 +1,5 @@
 import { Outlet, useNavigation } from 'react-router';
+import { LegalLinks } from './LegalLinks';
 import { AppHeader } from './AppHeader';
 import { Sidebar } from './Sidebar';
 
@@ -30,8 +31,9 @@ export function AppLayout() {
           <main id="content" tabIndex={-1} className="flex-1 p-4 md:p-8">
             <Outlet />
           </main>
-          <footer className="p-4 text-center text-sm text-interaction">
-            © {new Date().getFullYear()} Oriaa
+          <footer className="space-y-1 p-4 text-center text-sm text-interaction">
+            <LegalLinks />
+            <p>© {new Date().getFullYear()} Oriaa</p>
           </footer>
         </div>
       </div>
