@@ -1,13 +1,13 @@
 import { test, expect } from '@playwright/test';
-import { SEED_PASSWORD, SEED_USER } from '../e2e-env';
+import { SEED_USER } from '../e2e-env';
+import { LoginPage } from '../pages/LoginPage';
 
 test.describe('Connexion', () => {
   test("connecte une personne et ouvre l'accueil", async ({ page }) => {
-    await page.goto('/login');
+    const loginPage = new LoginPage(page);
+    await loginPage.goto();
 
-    await page.getByLabel('Adresse e-mail').fill(SEED_USER.email);
-    await page.getByLabel('Mot de passe', { exact: true }).fill(SEED_PASSWORD);
-    await page.getByRole('button', { name: 'Se connecter' }).click();
+    await loginPage.login();
 
     await expect(page).toHaveURL('/');
     await expect(
@@ -19,15 +19,12 @@ test.describe('Connexion', () => {
   });
 
   test('refuse un mauvais mot de passe', async ({ page }) => {
-    await page.goto('/login');
+    const loginPage = new LoginPage(page);
+    await loginPage.goto();
 
-    await page.getByLabel('Adresse e-mail').fill(SEED_USER.email);
-    await page
-      .getByLabel('Mot de passe', { exact: true })
-      .fill('MauvaisMotDePasse');
-    await page.getByRole('button', { name: 'Se connecter' }).click();
+    await loginPage.login(SEED_USER.email, 'MauvaisMotDePasse');
 
-    await expect(page.getByRole('alert')).toHaveText(
+    await expect(loginPage.error).toHaveText(
       'Email ou mot de passe incorrect.',
     );
     await expect(page).toHaveURL('/login');
