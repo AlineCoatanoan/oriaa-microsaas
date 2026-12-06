@@ -17,8 +17,9 @@ const envSchema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASSWORD: z.string().optional(),
   MAIL_FROM: z.string().min(1).default('Oriaa <no-reply@oriaa.test>'),
+  // Nombre de proxys devant l'API chez l'hébergeur (0 en local : aucun)
+  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
 });
-
 const env = envSchema.parse(process.env);
 
 export { env };
