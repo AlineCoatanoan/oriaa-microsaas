@@ -7,16 +7,25 @@ export class LoginPage {
   readonly password: Locator;
   readonly submit: Locator;
   readonly error: Locator;
+  readonly forgotPasswordLink: Locator;
 
   constructor(readonly page: Page) {
     this.email = page.getByLabel('Adresse e-mail');
     this.password = page.getByLabel('Mot de passe', { exact: true });
     this.submit = page.getByRole('button', { name: 'Se connecter' });
     this.error = page.getByRole('alert');
+    this.forgotPasswordLink = page.getByRole('link', {
+      name: 'Mot de passe oublié ?',
+    });
   }
 
   async goto() {
     await this.page.goto('/login');
+  }
+
+  /** Message laissé par la page précédente (ex. : mot de passe modifié). */
+  message(text: string) {
+    return this.page.getByRole('status').filter({ hasText: text });
   }
 
   /** Remplit le formulaire et l'envoie (compte de George par défaut). */

@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { SEED_USER } from '../e2e-env';
 import { LoginPage } from '../pages/LoginPage';
+import { MainMenu } from '../pages/MainMenu';
 
 test.describe('Connexion', () => {
   test("connecte une personne et ouvre l'accueil", async ({ page }) => {
@@ -35,6 +36,19 @@ test.describe('Connexion', () => {
   }) => {
     await page.goto('/beneficiaries');
 
+    await expect(page).toHaveURL('/login');
+  });
+
+  test('déconnecte la personne : les pages protégées ne sont plus accessibles', async ({
+    page,
+  }) => {
+    await new LoginPage(page).signIn();
+
+    await new MainMenu(page).logout();
+
+    await expect(page).toHaveURL('/login');
+    // Le cookie de connexion a été supprimé : retour à l'accueil impossible
+    await page.goto('/');
     await expect(page).toHaveURL('/login');
   });
 });
