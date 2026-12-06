@@ -6,7 +6,13 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 
 export default tseslint.config(
   {
-    ignores: ['**/node_modules/**', '**/dist/**', '**/coverage/**'],
+    ignores: [
+      '**/node_modules/**',
+      '**/dist/**',
+      '**/coverage/**',
+      '**/playwright-report/**',
+      '**/test-results/**',
+    ],
   },
 
   js.configs.recommended,
@@ -33,6 +39,13 @@ export default tseslint.config(
 
   {
     files: ['apps/back/**/*.{ts,js}'],
+    languageOptions: {
+      globals: globals.node,
+    },
+  },
+
+  {
+    files: ['e2e/**/*.ts'],
     languageOptions: {
       globals: globals.node,
     },

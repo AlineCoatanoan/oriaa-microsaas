@@ -127,3 +127,71 @@ jobs:
           publish_branch: badges
           force_orphan: true
           commit_message: 'chore: update coverage badge'
+
+  e2e:
+    name: Tests de bout en bout (Playwright)
+    # Seulement si le lint, le build et les tests sont passés :
+    # inutile de lancer un navigateur sur du code déjà en échec
+    needs: quality
+    runs-on: ubuntu-latest
+
+    # Base de test jetable, comme pour le job précédent
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: oriaa
+          POSTGRES_PASSWORD: oriaa
+          POSTGRES_DB: oriaa_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U oriaa"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Pour générer le client Prisma. Les autres variables du back
+    # sont fournies par e2e/e2e-env.ts
+    env:
+      DATABASE_URL: postgresql://oriaa:oriaa@localhost:5432/oriaa_test
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Installer les dépendances
+        run: pnpm install --frozen-lockfile
+
+      - name: Générer le client Prisma
+        run: pnpm prisma:generate
+
+      # Chromium seulement, avec les bibliothèques système dont il a besoin
+      - name: Installer le navigateur de test
+        run: pnpm --filter e2e exec playwright install --with-deps chromium
+
+      # Playwright remet la base à zéro, la remplit (seed),
+      # démarre le back et le front, puis lance les tests
+      - name: Tests de bout en bout
+        run: pnpm e2e
+
+      # En cas d'échec : rapport, captures d'écran et traces
+      # téléchargeables depuis la page de l'exécution
+      - name: Publier le rapport Playwright
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            e2e/playwright-report/
+            e2e/test-results/
+          retention-days: 7

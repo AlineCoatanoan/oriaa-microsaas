@@ -25,8 +25,9 @@ export default defineConfig({
   },
   server: {
     // En développement, /api est transmis au back : même origine, donc cookie accepté
+    // API_URL : autre adresse du back, utilisée par les tests de bout en bout
     proxy: {
-      '/api': 'http://localhost:3000',
+      '/api': process.env.API_URL ?? 'http://localhost:3000',
     },
   },
   test: {
