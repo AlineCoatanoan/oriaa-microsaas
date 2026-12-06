@@ -36,6 +36,15 @@ if (env.NODE_ENV === 'development') {
   const { docsRouter } = await import('./docs/docs.router.js');
   app.use('/api/docs', docsRouter);
 }
+// TEMPORAIRE : sert à régler TRUST_PROXY chez l'hébergeur. À supprimer ensuite.
+app.get('/api/debug/ip', (req, res) => {
+  res.json({
+    ip: req.ip,
+    xForwardedFor: req.headers['x-forwarded-for'] ?? null,
+    trustProxy: env.TRUST_PROXY,
+  });
+});
+
 app.use('/api', apiRouter);
 
 app.use(notFound);
