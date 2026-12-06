@@ -150,7 +150,7 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
-            # Faux serveur d'e-mails : le test « mot de passe oublié » y lit le lien
+      # Faux serveur d'e-mails : le test « mot de passe oublié » y lit le lien
       mailpit:
         image: axllent/mailpit:v1.32.0
         ports:
