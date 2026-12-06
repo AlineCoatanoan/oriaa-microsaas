@@ -1,16 +1,13 @@
 import type { Locator, Page } from '@playwright/test';
+import { MainMenu } from './MainMenu';
 
 /** Liste des bénéficiaires. */
 export class BeneficiariesPage {
-  readonly menuLink: Locator;
   readonly addLink: Locator;
   readonly search: Locator;
   readonly archivedButton: Locator;
 
   constructor(readonly page: Page) {
-    this.menuLink = page
-      .getByRole('navigation', { name: 'Navigation principale' })
-      .getByRole('link', { name: 'Bénéficiaires' });
     this.addLink = page.getByRole('link', { name: 'Ajouter un bénéficiaire' });
     this.search = page.getByLabel('Rechercher un bénéficiaire');
     this.archivedButton = page
@@ -24,7 +21,7 @@ export class BeneficiariesPage {
 
   /** Ouvre la liste depuis le menu, comme une personne qui utilise l'appli. */
   async openFromMenu() {
-    await this.menuLink.click();
+    await new MainMenu(this.page).open('Bénéficiaires');
   }
 
   async searchFor(text: string) {

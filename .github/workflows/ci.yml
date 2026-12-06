@@ -150,6 +150,12 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      # Faux serveur d'e-mails : le test « mot de passe oublié » y lit le lien
+      mailpit:
+        image: axllent/mailpit:v1.32.0
+        ports:
+          - 1025:1025
+          - 8025:8025
 
     # Pour générer le client Prisma. Les autres variables du back
     # sont fournies par e2e/e2e-env.ts

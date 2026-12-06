@@ -1,8 +1,8 @@
 import type { Locator, Page } from '@playwright/test';
+import { MainMenu } from './MainMenu';
 
 /** Création d'une tâche, puis sa fiche (statut, sous-tâches, suppression). */
 export class TaskPage {
-  readonly menuLink: Locator;
   readonly addLink: Locator;
   readonly heading: Locator;
   readonly completeButton: Locator;
@@ -12,9 +12,6 @@ export class TaskPage {
   readonly addSubtaskButton: Locator;
 
   constructor(readonly page: Page) {
-    this.menuLink = page
-      .getByRole('navigation', { name: 'Navigation principale' })
-      .getByRole('link', { name: 'Tâches' });
     this.addLink = page.getByRole('link', { name: 'Ajouter une tâche' });
     this.heading = page.getByRole('heading', { level: 1 });
     this.completeButton = page.getByRole('button', {
@@ -37,7 +34,7 @@ export class TaskPage {
 
   /** Depuis la liste des tâches : nouvelle tâche (la personne connectée en est chargée). */
   async create(title: string) {
-    await this.menuLink.click();
+    await new MainMenu(this.page).open('Tâches');
     await this.addLink.click();
     await this.page
       .getByRole('textbox', { name: 'Titre', exact: true })
