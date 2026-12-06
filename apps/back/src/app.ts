@@ -10,6 +10,11 @@ import cookieParser from 'cookie-parser';
 
 const app = express();
 
+// Derrière l'hébergeur, l'adresse IP de la personne arrive dans l'en-tête
+// X-Forwarded-For : Express doit savoir combien de proxys il traverse, sinon
+// la limite de tentatives compterait tout le monde comme une seule adresse.
+app.set('trust proxy', env.TRUST_PROXY);
+
 app.use(cookieParser());
 
 // En-têtes HTTP de sécurité (et suppression de X-Powered-By)
