@@ -81,8 +81,8 @@ export function PrivacyPage() {
         <p>
           Seuls les membres de l'équipe de la structure qui disposent d'un
           compte. Les données ne sont ni vendues, ni transmises à des tiers à
-          des fins commerciales. L'hébergeur stocke les données pour le compte
-          de la structure.
+          des fins commerciales. Les hébergeurs (voir ci-dessous) stockent les
+          données pour le compte de la structure, en tant que sous-traitants.
         </p>
       </LegalSection>
 
@@ -136,6 +136,11 @@ export function PrivacyPage() {
           <li>
             Mots de passe de 12 caractères au moins, enregistrés sous forme
             d'empreinte ; tentatives de connexion limitées.
+          </li>
+          <li>
+            Adresse IP : gardée uniquement en mémoire, 15 minutes au plus, pour
+            limiter les tentatives de connexion et de réinitialisation du mot de
+            passe. Elle n'est pas enregistrée.
           </li>
           <li>
             Mot de passe oublié : le lien envoyé par e-mail est temporaire, à

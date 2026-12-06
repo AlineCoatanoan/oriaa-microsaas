@@ -119,23 +119,17 @@ export function ContactEmail() {
   );
 }
 
-/** Hébergeur, ou une mention honnête tant que l'application n'est pas en ligne. */
+/** Hébergeurs de l'application et de la base de données. */
 export function HostingInfo() {
-  const { hosting } = LEGAL_INFO;
-  if (!hosting) {
-    return (
-      <p>
-        L'application n'est pas encore mise en ligne : l'hébergeur et le lieu
-        d'hébergement des données seront indiqués ici lors de la mise en
-        production.
-      </p>
-    );
-  }
   return (
-    <p>
-      {hosting.name}, {hosting.address}
-      {hosting.phone && `, ${hosting.phone}`}. Données hébergées :{' '}
-      {hosting.location}.
-    </p>
+    <LegalList>
+      {LEGAL_INFO.hosting.map((host) => (
+        <li key={host.name}>
+          <strong>{host.role}</strong> : {host.name}, {host.address}
+          {host.phone && `, ${host.phone}`}. Lieu d'hébergement :{' '}
+          {host.location}.
+        </li>
+      ))}
+    </LegalList>
   );
 }
