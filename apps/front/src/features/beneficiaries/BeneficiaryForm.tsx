@@ -53,6 +53,13 @@ export function BeneficiaryForm({ beneficiary }: BeneficiaryFormProps) {
   const isCurrentReferentListed =
     !currentReferent ||
     referentOptions?.some(({ id }) => id === currentReferent.id);
+  // Aucun compte « user » : le champ obligatoire resterait vide sans explication
+  const noReferentHint =
+    referentOptions?.length === 0
+      ? isAdmin(user)
+        ? "Aucun travailleur social disponible : créez d'abord un compte utilisateur dans Administration."
+        : "Aucun travailleur social disponible : un administrateur doit d'abord créer un compte utilisateur."
+      : undefined;
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -236,7 +243,12 @@ export function BeneficiaryForm({ beneficiary }: BeneficiaryFormProps) {
               />
             )}
           </Field>
-          <Field label="Référent" error={errors.referentId} required>
+          <Field
+            label="Référent"
+            hint={noReferentHint}
+            error={errors.referentId}
+            required
+          >
             {(control) => (
               <Select
                 {...control}

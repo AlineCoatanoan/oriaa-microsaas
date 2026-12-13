@@ -7,6 +7,24 @@ import { useFilterPreference, type Listing } from './useFilterPreference';
 /** Valeur du filtre dans l'URL pour afficher tout le monde. */
 export const ALL_PEOPLE = 'all';
 
+/**
+ * Personne choisie d'après la valeur lue dans l'URL.
+ * - aucune valeur : le filtre enregistré s'applique ;
+ * - « all » : tout le monde (aucune personne) ;
+ * - un identifiant valide : cette personne ;
+ * - une valeur invalide (ex. : ?referent=abc, modifiée à la main) : ignorée,
+ *   le filtre enregistré s'applique comme s'il n'y avait rien dans l'URL.
+ */
+export function readPersonParam(
+  value: string | null,
+  savedId: number | undefined,
+): number | undefined {
+  if (value === null) return savedId;
+  if (value === ALL_PEOPLE) return undefined;
+  const id = Number(value);
+  return Number.isInteger(id) && id > 0 ? id : savedId;
+}
+
 type PersonFilterOptions = {
   listing: Listing;
   /** Nom du paramètre d'URL (ex. : « referent »). */
@@ -33,9 +51,7 @@ export function usePersonFilter({
   const [searchParams] = useSearchParams();
 
   const savedId = preferenceQuery.data?.userId;
-  const value = searchParams.get(param);
-  const selectedId =
-    value === null ? savedId : value === ALL_PEOPLE ? undefined : Number(value);
+  const selectedId = readPersonParam(searchParams.get(param), savedId);
 
   /** Nom affiché d'une personne du filtre. */
   function labelOf(id: number) {

@@ -5,7 +5,11 @@ import { Field } from '@/components/ui/field';
 import { FormAlert } from '@/components/ui/form-alert';
 import { ResultMessage } from '@/components/ui/result-message';
 import { PasswordInput } from '@/components/ui/password-input';
-import { newPassword, PASSWORDS_DIFFER } from '@/features/auth/password-rules';
+import {
+  NEW_PASSWORD_HINT,
+  newPassword,
+  PASSWORDS_DIFFER,
+} from '@/features/auth/password-rules';
 import { getErrorMessage } from '@/lib/api';
 import { focusFirstError, validateForm, type FieldErrors } from '@/lib/form';
 import { useChangePassword } from './useChangePassword';
@@ -71,7 +75,11 @@ export function ChangePasswordForm() {
             />
           )}
         </Field>
-        <Field label="Nouveau mot de passe" error={errors.newPassword}>
+        <Field
+          label="Nouveau mot de passe"
+          hint={NEW_PASSWORD_HINT}
+          error={errors.newPassword}
+        >
           {(control) => (
             <PasswordInput
               {...control}
