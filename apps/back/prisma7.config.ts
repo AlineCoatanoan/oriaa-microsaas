@@ -1,3 +1,5 @@
+/// <reference types="node" />
+
 import 'dotenv/config';
 
 import { defineConfig, env } from 'prisma/config';
@@ -8,6 +10,6 @@ export default defineConfig({
     seed: 'tsx prisma/seed/index.ts',
   },
   datasource: {
-    url: env('DATABASE_URL'),
+    url: process.env.MIGRATION_DATABASE_URL ?? env('DATABASE_URL'),
   },
 });
