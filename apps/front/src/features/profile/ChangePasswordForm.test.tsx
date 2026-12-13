@@ -27,6 +27,14 @@ function submit(current: string, next: string, confirm: string) {
 }
 
 describe('ChangePasswordForm', () => {
+  it('rappelle la règle du nouveau mot de passe, reliée au champ', () => {
+    renderForm();
+
+    expect(
+      screen.getByLabelText('Nouveau mot de passe'),
+    ).toHaveAccessibleDescription('12 caractères minimum.');
+  });
+
   it("refuse une confirmation différente sans appeler l'API", () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch');
     renderForm();
