@@ -1,27 +1,25 @@
 import prisma from '../../src/lib/prisma.js';
+import {
+  BENEFICIARIES_LISTING,
+  TASKS_LISTING,
+} from '../../src/config/constants.js';
+import { idOf, type SeedIds } from './helpers.js';
 
-export async function seedFilters(users: {
-  admin: { user_id: number };
-  user: { user_id: number };
-}) {
-  const filter1 = await prisma.filterPreference.create({
-    data: {
-      user_id_target: users.admin.user_id,
-      user_id_define: users.user.user_id,
-      type_listing: 'beneficiaries',
-    },
+export async function seedFilters(users: SeedIds) {
+  await prisma.filterPreference.createMany({
+    data: [
+      // Aline suit les tâches de George
+      {
+        user_id_define: idOf(users, 'aline'),
+        user_id_target: idOf(users, 'george'),
+        type_listing: TASKS_LISTING,
+      },
+      // George n'affiche que ses propres bénéficiaires
+      {
+        user_id_define: idOf(users, 'george'),
+        user_id_target: idOf(users, 'george'),
+        type_listing: BENEFICIARIES_LISTING,
+      },
+    ],
   });
-
-  const filter2 = await prisma.filterPreference.create({
-    data: {
-      user_id_target: users.user.user_id,
-      user_id_define: users.admin.user_id,
-      type_listing: 'tasks',
-    },
-  });
-
-  return {
-    filter1,
-    filter2,
-  };
 }

@@ -1,5 +1,5 @@
 # oriaa-microsaas
 
-<!-- COVERAGE BADGES START -->
-![back coverage](badges/coverage-back.svg)
-<!-- COVERAGE BADGES END -->
+![back coverage](https://github.com/AlineCoatanoan/oriaa-microsaas/raw/badges/coverage-back.svg)
+
+![front coverage](https://github.com/AlineCoatanoan/oriaa-microsaas/raw/badges/coverage-front.svg)

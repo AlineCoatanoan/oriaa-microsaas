@@ -22,6 +22,13 @@ lib-cov
 coverage
 *.lcov
 
+# Coverage badges (generated, published on the badges branch)
+badges/
+
+# Playwright (tests de bout en bout) : rapports et résultats générés
+playwright-report/
+test-results/
+
 # nyc test coverage
 .nyc_output
 

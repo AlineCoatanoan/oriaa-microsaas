@@ -1,55 +1,63 @@
-import bcrypt from 'bcrypt';
 import prisma from '../lib/prisma.js';
 import { signAccessToken } from '../lib/jwt.js';
-import { UnauthorizedError } from '../errors/app-error.js';
-import type { Role, User } from '@prisma/client';
+import { BadRequestError, UnauthorizedError } from '../errors/app-error.js';
+import type { Prisma } from '@prisma/client';
+import { toPublicUser } from '../lib/dto.js';
+import type { ChangePasswordInput } from '../schemas/auth.schema.js';
+import { hashPassword, verifyPassword } from '../lib/password.js';
 
 // Même message dans tous les cas : on ne révèle jamais
 // si c'est l'email ou le mot de passe qui est faux.
 const INVALID_CREDENTIALS = 'Email ou mot de passe incorrect.';
 
-/** Informations de l'utilisateur exposées au front (jamais le mot de passe). */
-export function toPublicUser(user: User & { role: Role }) {
-  return {
-    id: user.user_id,
-    firstName: user.first_name,
-    lastName: user.last_name,
-    email: user.email,
-    job: user.job,
-    role: user.role.label,
-  };
+/** Renvoie l'utilisateur s'il existe et que son compte est actif, sinon null. */
+export function findActiveUser(where: Prisma.UserWhereInput) {
+  return prisma.user.findFirst({
+    where: { ...where, archived_at: null },
+    include: { role: true },
+  });
 }
-
-export type PublicUser = ReturnType<typeof toPublicUser>;
 
 /**
  * Vérifie les identifiants et renvoie un token + les informations de l'utilisateur.
  */
 export async function login(email: string, password: string) {
-  const user = await prisma.user.findUnique({
-    where: { email },
-    include: { role: true },
-  });
-
   // Utilisateur inconnu ou compte archivé : connexion refusée
-  if (!user || user.archived_at) {
-    throw new UnauthorizedError(INVALID_CREDENTIALS);
-  }
+  const user = await findActiveUser({ email });
+  if (!user) throw new UnauthorizedError(INVALID_CREDENTIALS);
 
   // Compare le mot de passe saisi avec le hash stocké en base
-  const isPasswordValid = await bcrypt.compare(password, user.password);
+  const isPasswordValid = await verifyPassword(password, user.password);
   if (!isPasswordValid) {
     throw new UnauthorizedError(INVALID_CREDENTIALS);
   }
 
-  const token = signAccessToken({
-    userId: user.user_id,
-    role: user.role.label,
-  });
+  const token = signAccessToken(user.user_id);
 
-  // Informations renvoyées au front (jamais le mot de passe)
   return {
     token,
     user: toPublicUser(user),
   };
+}
+
+/** Change le mot de passe de l'utilisateur connecté, après vérification de l'ancien. */
+export async function changePassword(
+  userId: number,
+  data: ChangePasswordInput,
+) {
+  const user = await findActiveUser({ user_id: userId });
+  if (!user) throw new UnauthorizedError();
+
+  const isPasswordValid = await verifyPassword(
+    data.currentPassword,
+    user.password,
+  );
+  if (!isPasswordValid) {
+    throw new BadRequestError('Mot de passe actuel incorrect.');
+  }
+
+  await prisma.user.update({
+    where: { user_id: userId },
+    data: { password: await hashPassword(data.newPassword) },
+  });
 }

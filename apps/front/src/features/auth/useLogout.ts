@@ -1,0 +1,20 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from 'react-router';
+import { queryKeys } from '@/app/query-keys';
+import { api } from '@/lib/api';
+
+/** Déconnecte l'utilisateur et efface les données gardées en cache. */
+export function useLogout() {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+
+  return useMutation({
+    mutationFn: () => api<void>('/auth/logout', { method: 'POST' }),
+    onSuccess: () => {
+      // Données sensibles : rien ne doit rester en mémoire après la déconnexion
+      queryClient.clear();
+      queryClient.setQueryData(queryKeys.session, null);
+      navigate('/login', { replace: true });
+    },
+  });
+}

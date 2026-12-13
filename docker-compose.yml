@@ -13,33 +13,15 @@ services:
       - oriaa_dev_data:/var/lib/postgresql
       - ./docker/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
 
-  postgres-staging:
-    image: postgres:18
-    container_name: oriaa-db-staging
+  # Faux serveur d'e-mails pour le développement : les e-mails envoyés par
+  # l'API (mot de passe oublié) arrivent sur http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.32.0
+    container_name: oriaa-mailpit
     restart: unless-stopped
-    environment:
-      POSTGRES_USER: oriaa
-      POSTGRES_PASSWORD: oriaa
-      POSTGRES_DB: oriaa_staging
     ports:
-      - '5433:5432'
-    volumes:
-      - oriaa_staging_data:/var/lib/postgresql
-
-  postgres-prod:
-    image: postgres:18
-    container_name: oriaa-db-prod
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: oriaa
-      POSTGRES_PASSWORD: oriaa
-      POSTGRES_DB: oriaa_prod
-    ports:
-      - '5434:5432'
-    volumes:
-      - oriaa_prod_data:/var/lib/postgresql
+      - '1025:1025'
+      - '8025:8025'
 
 volumes:
   oriaa_dev_data:
-  oriaa_staging_data:
-  oriaa_prod_data:
