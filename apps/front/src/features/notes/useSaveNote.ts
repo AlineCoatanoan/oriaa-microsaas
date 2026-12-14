@@ -18,9 +18,16 @@ export function useSaveNote(beneficiaryId: number, noteId?: number) {
       );
       return note;
     },
+    // Le titre des notes s'affiche aussi sur les tâches et rendez-vous qui les lient
     onSuccess: () =>
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.notes.list(beneficiaryId),
-      }),
+      Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.notes.list(beneficiaryId),
+        }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.tasks.all }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.appointments.all,
+        }),
+      ]),
   });
 }

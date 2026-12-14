@@ -12,6 +12,7 @@ export type AppointmentPayload = {
   endAt: string;
   userId: number;
   beneficiaryIds: number[];
+  noteIds: number[];
 };
 
 /** Crée un rendez-vous, ou le modifie si un identifiant est fourni. */

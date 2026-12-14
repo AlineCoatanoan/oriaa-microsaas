@@ -11,9 +11,16 @@ export function useDeleteNote({ id, beneficiaryId }: Note) {
       api<void>(`/beneficiaries/${beneficiaryId}/notes/${id}`, {
         method: 'DELETE',
       }),
+    // Le titre des notes s'affiche aussi sur les tâches et rendez-vous qui les lient
     onSuccess: () =>
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.notes.list(beneficiaryId),
-      }),
+      Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.notes.list(beneficiaryId),
+        }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.tasks.all }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.appointments.all,
+        }),
+      ]),
   });
 }

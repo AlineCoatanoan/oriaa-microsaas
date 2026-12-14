@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { DetailList } from '@/components/ui/detail-list';
 import { Dialog } from '@/components/ui/dialog';
 import { QueryState } from '@/components/ui/query-state';
+import { noteLink } from '@/features/notes/note-link';
 import { PersonName } from '@/features/users/PersonName';
 import { formatTime } from '@/lib/dates';
 import { formatBeneficiaryName, plural } from '@/lib/format';
@@ -72,7 +73,7 @@ export function AppointmentDialog({
 }
 
 function AppointmentDetails({ appointment }: { appointment: Appointment }) {
-  const { startAt, endAt, beneficiaries } = appointment;
+  const { startAt, endAt, beneficiaries, notes } = appointment;
 
   return (
     <div className="space-y-4">
@@ -109,6 +110,24 @@ function AppointmentDetails({ appointment }: { appointment: Appointment }) {
                         className="font-medium text-interaction hover:underline"
                       >
                         {formatBeneficiaryName(beneficiary)}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : null,
+          },
+          {
+            label: notes.length > 1 ? 'Notes liées' : 'Note liée',
+            value:
+              notes.length > 0 ? (
+                <ul>
+                  {notes.map((note) => (
+                    <li key={note.id}>
+                      <Link
+                        to={noteLink(note)}
+                        className="font-medium text-interaction hover:underline"
+                      >
+                        {note.title}
                       </Link>
                     </li>
                   ))}

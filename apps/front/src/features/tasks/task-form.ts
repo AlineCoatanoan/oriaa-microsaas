@@ -14,10 +14,11 @@ export const taskFormSchema = z.object({
     .array(z.string())
     .check(z.minLength(1, 'Choisissez au moins un responsable.')),
   beneficiaryIds: z.array(z.string()),
+  noteIds: z.array(z.string()),
 });
 
 /** Champs à plusieurs valeurs, à lire en liste (voir validateForm). */
-export const taskFormLists = ['assigneeIds', 'beneficiaryIds'];
+export const taskFormLists = ['assigneeIds', 'beneficiaryIds', 'noteIds'];
 
 type TaskFormValues = z.infer<typeof taskFormSchema>;
 
@@ -31,5 +32,6 @@ export function toTaskPayload(values: TaskFormValues): TaskUpdate {
     ...(values.status && { status: values.status }),
     assigneeIds: values.assigneeIds.map(Number),
     beneficiaryIds: values.beneficiaryIds.map(Number),
+    noteIds: values.noteIds.map(Number),
   };
 }

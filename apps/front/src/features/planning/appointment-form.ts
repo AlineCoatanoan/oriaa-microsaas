@@ -14,6 +14,7 @@ export const appointmentFormSchema = z
     endTime: required("Choisissez l'heure de fin."),
     userId: required('Choisissez la personne en charge.'),
     beneficiaryIds: z.array(z.string()),
+    noteIds: z.array(z.string()),
     location: optionalText(50),
     description: optionalText(500),
   })
@@ -25,7 +26,7 @@ export const appointmentFormSchema = z
   );
 
 /** Champs à plusieurs valeurs, à lire en liste (voir validateForm). */
-export const appointmentFormLists = ['beneficiaryIds'];
+export const appointmentFormLists = ['beneficiaryIds', 'noteIds'];
 
 type AppointmentFormValues = z.infer<typeof appointmentFormSchema>;
 
@@ -45,6 +46,7 @@ export function toAppointmentPayload(
     endAt: toIso(values.date, values.endTime),
     userId: Number(values.userId),
     beneficiaryIds: values.beneficiaryIds.map(Number),
+    noteIds: values.noteIds.map(Number),
   };
 }
 

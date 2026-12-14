@@ -9,7 +9,7 @@ import {
   toSubtaskDto,
 } from '../lib/dto.js';
 import { visibleTasksWhere, type Viewer } from '../lib/visibility.js';
-import { assertNotesExist } from './note.service.js';
+import { assertLinkableNotes, resolveNoteLinks } from './note.service.js';
 import { ConflictError, NotFoundError } from '../errors/app-error.js';
 import {
   COMPLETED_TASK_STATUS,
@@ -157,7 +157,7 @@ export async function create(
 
   await assertValidAssignees(assigneeIds, currentUser);
   await assertActiveBeneficiaries(beneficiaryIds);
-  await assertNotesExist(noteIds);
+  await assertLinkableNotes(noteIds, beneficiaryIds);
 
   const task = await prisma.task.create({
     data: {
@@ -209,7 +209,7 @@ export async function update(
       ),
     );
   }
-  if (noteIds) await assertNotesExist(noteIds);
+  const noteLinks = await resolveNoteLinks(existing, beneficiaryIds, noteIds);
 
   const task = await prisma.task.update({
     where: { task_id: id },
@@ -222,7 +222,7 @@ export async function update(
       assignees: assigneeIds && replaceLinks(toAssigneeLinks(assigneeIds)),
       beneficiaries:
         beneficiaryIds && replaceLinks(toBeneficiaryLinks(beneficiaryIds)),
-      notes: noteIds && replaceLinks(toNoteLinks(noteIds)),
+      notes: noteLinks && replaceLinks(toNoteLinks(noteLinks)),
     },
     include: taskInclude,
   });

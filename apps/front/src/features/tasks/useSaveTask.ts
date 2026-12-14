@@ -12,6 +12,7 @@ export type TaskUpdate = Partial<{
   priority: TaskPriority;
   assigneeIds: number[];
   beneficiaryIds: number[];
+  noteIds: number[];
 }>;
 
 /** Crée une tâche, ou la modifie si un identifiant est fourni. */
