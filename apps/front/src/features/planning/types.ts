@@ -1,3 +1,4 @@
+import type { LinkedNote } from '@/features/notes/note-link';
 import type { BeneficiarySummary, Person } from '@/lib/types';
 
 export type Appointment = {
@@ -10,4 +11,5 @@ export type Appointment = {
   isArchived: boolean;
   user: Person;
   beneficiaries: BeneficiarySummary[];
+  notes: LinkedNote[];
 };

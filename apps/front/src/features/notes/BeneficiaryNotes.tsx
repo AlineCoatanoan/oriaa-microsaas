@@ -1,5 +1,6 @@
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { Button } from '@/components/ui/button';
 import {
   DataList,
@@ -21,6 +22,7 @@ import { formatDate, toDateKey } from '@/lib/dates';
 import { plural } from '@/lib/format';
 import { paginate } from '@/lib/paginate';
 import { DeleteNoteDialog } from './DeleteNoteDialog';
+import { NOTE_PARAM } from './note-link';
 import { NoteDialog } from './NoteDialog';
 import { NoteFormDialog } from './NoteFormDialog';
 import type { Note } from './types';
@@ -63,6 +65,17 @@ export function BeneficiaryNotes({
     if (deletedCount > 0) addButtonRef.current?.focus();
   }, [deletedCount]);
 
+  // Arrivée par un lien depuis une tâche ou un rendez-vous (?note=12) : la note
+  // s'ouvre en lecture dès que les notes sont chargées. Le paramètre est retiré de
+  // l'URL à la première action, pour que la note ne se rouvre pas ensuite.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const linkedNoteId = Number(searchParams.get(NOTE_PARAM));
+  const linkedNote = linkedNoteId
+    ? query.data?.find(({ id }) => id === linkedNoteId)
+    : undefined;
+  const current = selected ?? linkedNote;
+  const currentMode = mode ?? (linkedNote && 'read');
+
   const notes = query.data ?? [];
   const {
     items: pageNotes,
@@ -71,9 +84,18 @@ export function BeneficiaryNotes({
   } = paginate(notes, page, PAGE_SIZE);
   const status = `${notes.length} ${plural(notes.length, 'note')}`;
 
-  function open(nextMode: DialogMode, note?: Note) {
+  function open(nextMode: DialogMode | undefined, note?: Note) {
     setSelected(note);
     setMode(nextMode);
+    if (linkedNote) {
+      setSearchParams(
+        (params) => {
+          params.delete(NOTE_PARAM);
+          return params;
+        },
+        { replace: true },
+      );
+    }
   }
 
   function handleSaved(note: Note) {
@@ -170,29 +192,29 @@ export function BeneficiaryNotes({
 
       {/* Dans l'ordre d'ouverture : la lecture se ferme avant que la modification
           ou la suppression s'ouvre, et le focus revient bien sur la ligne */}
-      {selected && (
+      {current && (
         <NoteDialog
-          note={selected}
-          open={mode === 'read'}
-          onClose={() => setMode(undefined)}
-          canEdit={canEdit(selected)}
-          onEdit={() => setMode('edit')}
-          onDelete={() => setMode('delete')}
+          note={current}
+          open={currentMode === 'read'}
+          onClose={() => open(undefined, current)}
+          canEdit={canEdit(current)}
+          onEdit={() => open('edit', current)}
+          onDelete={() => open('delete', current)}
         />
       )}
       <NoteFormDialog
-        open={mode === 'create' || mode === 'edit'}
+        open={currentMode === 'create' || currentMode === 'edit'}
         beneficiaryId={beneficiary.id}
-        note={mode === 'edit' ? selected : undefined}
+        note={currentMode === 'edit' ? current : undefined}
         onClose={() => setMode(undefined)}
         onSaved={handleSaved}
       />
-      {selected && (
+      {current && (
         <DeleteNoteDialog
-          note={selected}
-          open={mode === 'delete'}
+          note={current}
+          open={currentMode === 'delete'}
           onClose={() => setMode(undefined)}
-          onDeleted={() => handleDeleted(selected)}
+          onDeleted={() => handleDeleted(current)}
         />
       )}
     </div>

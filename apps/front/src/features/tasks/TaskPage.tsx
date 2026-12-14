@@ -11,6 +11,7 @@ import {
   type ActionResult,
 } from '@/components/ui/result-message';
 import { Tooltip } from '@/components/ui/tooltip';
+import { noteLink } from '@/features/notes/note-link';
 import { PersonName } from '@/features/users/PersonName';
 import { getErrorMessage } from '@/lib/api';
 import { formatDate, toDateKey } from '@/lib/dates';
@@ -195,11 +196,15 @@ function TaskView({ task }: { task: TaskDetails }) {
             {task.notes.length === 0 ? (
               <p className="text-muted">Aucune note liée.</p>
             ) : (
-              // Lien vers la note ajouté avec les notes (#89)
               <ul className="space-y-2">
                 {task.notes.map((note) => (
                   <li key={note.id} className="rounded-lg bg-page px-3 py-2">
-                    {note.title ?? 'Note sans titre'}
+                    <Link
+                      to={noteLink(note)}
+                      className="font-medium text-interaction hover:underline"
+                    >
+                      {note.title}
+                    </Link>
                   </li>
                 ))}
               </ul>

@@ -17,6 +17,8 @@ type CheckboxGroupProps = {
   searchLabel?: string;
   /** Message affiché quand il n'y a aucune option. */
   emptyMessage: string;
+  /** Appelé à chaque case cochée ou décochée, avec la liste à jour. */
+  onChange?: (checkedIds: number[]) => void;
 };
 
 /** Choix multiple : une case à cocher par option, dans un fieldset. */
@@ -29,6 +31,7 @@ export function CheckboxGroup({
   required,
   searchLabel,
   emptyMessage,
+  onChange,
 }: CheckboxGroupProps) {
   const errorId = useId();
   const [checked, setChecked] = useState(() => new Set(defaultChecked));
@@ -39,12 +42,11 @@ export function CheckboxGroup({
     checked.has(id) || normalizeText(label).includes(normalizeText(search));
 
   function toggle(id: number) {
-    setChecked((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+    const next = new Set(checked);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setChecked(next);
+    onChange?.([...next]);
   }
 
   return (

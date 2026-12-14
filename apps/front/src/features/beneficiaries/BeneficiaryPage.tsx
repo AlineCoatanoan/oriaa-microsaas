@@ -9,7 +9,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { useParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 import { BackLink } from '@/components/ui/back-link';
 import { Badge } from '@/components/ui/badge';
 import { Button, ButtonLink } from '@/components/ui/button';
@@ -22,6 +22,7 @@ import { isAdmin } from '@/features/auth/roles';
 import { useCurrentUser } from '@/features/auth/useSession';
 import { BeneficiaryDocuments } from '@/features/documents/BeneficiaryDocuments';
 import { BeneficiaryNotes } from '@/features/notes/BeneficiaryNotes';
+import { TAB_PARAM } from '@/features/notes/note-link';
 import { BeneficiaryAppointments } from '@/features/planning/BeneficiaryAppointments';
 import { BeneficiaryTasks } from '@/features/tasks/BeneficiaryTasks';
 import { PersonName } from '@/features/users/PersonName';
@@ -41,6 +42,11 @@ const tabs = [
   { value: 'documents', label: 'Documents', icon: FileText },
 ];
 
+/** Onglet ouvert d'après l'URL (lien vers une note, par exemple), sinon Tâches. */
+function initialTab(value: string | null) {
+  return tabs.some((tab) => tab.value === value) ? value : 'tasks';
+}
+
 export function BeneficiaryPage() {
   const id = Number(useParams().id);
   const query = useBeneficiary(id);
@@ -58,6 +64,7 @@ export function BeneficiaryPage() {
 
 function BeneficiaryDetails({ beneficiary }: { beneficiary: Beneficiary }) {
   const user = useCurrentUser();
+  const [searchParams] = useSearchParams();
   const unarchive = useUnarchiveBeneficiary(beneficiary.id);
   const [openDialog, setOpenDialog] = useState<'archive' | 'delete'>();
   const [announcement, setAnnouncement] = useState('');
@@ -248,7 +255,7 @@ function BeneficiaryDetails({ beneficiary }: { beneficiary: Beneficiary }) {
         </div>
 
         <Card className="p-0 md:p-0">
-          <Tabs defaultValue="tasks">
+          <Tabs defaultValue={initialTab(searchParams.get(TAB_PARAM))}>
             <TabsList className="px-2 md:px-4">
               {tabs.map(({ value, label, icon: Icon }) => (
                 <TabsTab key={value} value={value}>

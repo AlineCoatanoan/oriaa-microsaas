@@ -19,7 +19,7 @@ import {
   toNoteSummary,
   toPerson,
 } from '../lib/dto.js';
-import { assertNotesExist } from './note.service.js';
+import { assertLinkableNotes, resolveNoteLinks } from './note.service.js';
 import {
   BadRequestError,
   ConflictError,
@@ -143,7 +143,7 @@ export async function create(
   assertEndAfterStart(startAt, endAt);
   await assertValidUser(userId, currentUser);
   await assertActiveBeneficiaries(beneficiaryIds);
-  await assertNotesExist(noteIds);
+  await assertLinkableNotes(noteIds, beneficiaryIds);
 
   const appointment = await prisma.appointment.create({
     data: {
@@ -191,7 +191,7 @@ export async function update(
       ),
     );
   }
-  if (noteIds) await assertNotesExist(noteIds);
+  const noteLinks = await resolveNoteLinks(existing, beneficiaryIds, noteIds);
 
   const appointment = await prisma.appointment.update({
     where: { appointment_id: id },
@@ -204,7 +204,7 @@ export async function update(
       user_id: data.userId,
       beneficiaries:
         beneficiaryIds && replaceLinks(toBeneficiaryLinks(beneficiaryIds)),
-      notes: noteIds && replaceLinks(toNoteLinks(noteIds)),
+      notes: noteLinks && replaceLinks(toNoteLinks(noteLinks)),
     },
     include: appointmentInclude,
   });

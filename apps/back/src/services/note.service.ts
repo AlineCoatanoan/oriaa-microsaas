@@ -60,10 +60,80 @@ async function assertCanEditNote(
   }
 }
 
-/** Les notes liées à une tâche ou à un rendez-vous doivent exister. */
-export async function assertNotesExist(ids: number[]) {
-  const count = await prisma.note.count({ where: { note_id: { in: ids } } });
-  if (count !== ids.length) throw new BadRequestError('Note introuvable.');
+export const NOTE_NOT_LINKABLE_MESSAGE =
+  "Une note liée doit appartenir au dossier d'un des bénéficiaires.";
+
+/**
+ * Notes liées à une tâche ou à un rendez-vous : elles doivent exister et
+ * appartenir au dossier de l'un des bénéficiaires de cette tâche ou de ce rendez-vous.
+ */
+export async function assertLinkableNotes(
+  noteIds: number[],
+  beneficiaryIds: number[],
+) {
+  if (noteIds.length === 0) return;
+
+  const count = await prisma.note.count({
+    where: { note_id: { in: noteIds } },
+  });
+  if (count !== noteIds.length) throw new BadRequestError('Note introuvable.');
+
+  const linkable = await prisma.note.count({
+    where: { note_id: { in: noteIds }, beneficiary_id: { in: beneficiaryIds } },
+  });
+  if (linkable !== noteIds.length) {
+    throw new BadRequestError(NOTE_NOT_LINKABLE_MESSAGE);
+  }
+}
+
+/**
+ * Notes à garder quand les bénéficiaires d'une tâche ou d'un rendez-vous changent :
+ * celles d'un bénéficiaire retiré sont déliées.
+ */
+async function keepNotesOfBeneficiaries(
+  noteIds: number[],
+  beneficiaryIds: number[],
+) {
+  if (noteIds.length === 0) return [];
+
+  const notes = await prisma.note.findMany({
+    where: { note_id: { in: noteIds }, beneficiary_id: { in: beneficiaryIds } },
+    select: { note_id: true },
+  });
+  return notes.map((note) => note.note_id);
+}
+
+/** Liens existants d'une tâche ou d'un rendez-vous, utiles à resolveNoteLinks. */
+type ExistingLinks = {
+  beneficiaries: { beneficiary_id: number }[];
+  notes: { note_id: number }[];
+};
+
+/**
+ * Notes à enregistrer lors d'une modification de tâche ou de rendez-vous :
+ * - notes envoyées : elles sont vérifiées et remplacent les anciennes ;
+ * - bénéficiaires changés sans notes envoyées : les notes des bénéficiaires retirés sont déliées ;
+ * - sinon : undefined, les notes liées ne changent pas.
+ */
+export async function resolveNoteLinks(
+  existing: ExistingLinks,
+  beneficiaryIds: number[] | undefined,
+  noteIds: number[] | undefined,
+) {
+  const keptBeneficiaryIds =
+    beneficiaryIds ?? existing.beneficiaries.map((link) => link.beneficiary_id);
+
+  if (noteIds) {
+    await assertLinkableNotes(noteIds, keptBeneficiaryIds);
+    return noteIds;
+  }
+  if (beneficiaryIds) {
+    return keepNotesOfBeneficiaries(
+      existing.notes.map((link) => link.note_id),
+      keptBeneficiaryIds,
+    );
+  }
+  return undefined;
 }
 
 /** Liste les notes d'un bénéficiaire, de la plus récente à la plus ancienne. */

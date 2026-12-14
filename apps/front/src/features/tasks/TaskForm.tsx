@@ -12,6 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { isAdmin, ROLES } from '@/features/auth/roles';
 import { useCurrentUser } from '@/features/auth/useSession';
 import { useBeneficiaries } from '@/features/beneficiaries/useBeneficiaries';
+import { LinkedNotesField } from '@/features/notes/LinkedNotesField';
 import { useUsers } from '@/features/users/useUsers';
 import { getErrorMessage } from '@/lib/api';
 import { focusFirstError, validateForm, type FieldErrors } from '@/lib/form';
@@ -49,6 +50,12 @@ export function TaskForm({
   const beneficiariesQuery = useBeneficiaries({ archived: false });
   const save = useSaveTask(task?.id);
   const [errors, setErrors] = useState<FieldErrors>({});
+  const initialBeneficiaryIds =
+    task?.beneficiaries.map(({ id }) => id) ?? defaultBeneficiaryIds;
+  // Bénéficiaires cochés : leurs notes sont proposées dans « Notes liées »
+  const [selectedBeneficiaryIds, setSelectedBeneficiaryIds] = useState(
+    initialBeneficiaryIds,
+  );
 
   // Règle métier : un utilisateur ne peut pas confier une tâche à un admin
   const users = usersQuery.data ?? [];
@@ -85,6 +92,10 @@ export function TaskForm({
       id: beneficiary.id,
       label: `${formatBeneficiaryName(beneficiary)} (archivé)`,
     }),
+  );
+
+  const selectedBeneficiaries = beneficiaryOptions.filter(({ id }) =>
+    selectedBeneficiaryIds.includes(id),
   );
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -204,13 +215,21 @@ export function TaskForm({
               legend="Bénéficiaires concernés (facultatif)"
               name="beneficiaryIds"
               options={beneficiaryOptions}
-              defaultChecked={
-                task?.beneficiaries.map(({ id }) => id) ?? defaultBeneficiaryIds
-              }
+              defaultChecked={initialBeneficiaryIds}
+              onChange={setSelectedBeneficiaryIds}
               searchLabel="Rechercher un bénéficiaire"
               emptyMessage="Aucun bénéficiaire actif."
             />
           </QueryState>
+        </Card>
+
+        <Card className="space-y-4 lg:col-span-2">
+          <CardTitle>Notes liées</CardTitle>
+          <LinkedNotesField
+            beneficiaries={selectedBeneficiaries}
+            defaultChecked={task?.notes.map(({ id }) => id) ?? []}
+            error={errors.noteIds}
+          />
         </Card>
       </fieldset>
 

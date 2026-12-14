@@ -10,6 +10,7 @@ import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useCurrentUser } from '@/features/auth/useSession';
 import { useBeneficiaries } from '@/features/beneficiaries/useBeneficiaries';
+import { LinkedNotesField } from '@/features/notes/LinkedNotesField';
 import { useAssignableUsers } from '@/features/users/useAssignableUsers';
 import { getErrorMessage } from '@/lib/api';
 import { toDateKey, toTimeKey } from '@/lib/dates';
@@ -127,6 +128,12 @@ function AppointmentFields({
   const user = useCurrentUser();
   const { query: usersQuery, users } = useAssignableUsers();
   const beneficiariesQuery = useBeneficiaries({ archived: false });
+  const initialBeneficiaryIds =
+    appointment?.beneficiaries.map(({ id }) => id) ?? defaultBeneficiaryIds;
+  // Bénéficiaires cochés : leurs notes sont proposées dans « Notes liées »
+  const [selectedBeneficiaryIds, setSelectedBeneficiaryIds] = useState(
+    initialBeneficiaryIds,
+  );
 
   const start = appointment ? new Date(appointment.startAt) : defaultStart;
   const end = appointment
@@ -155,6 +162,10 @@ function AppointmentFields({
       id: beneficiary.id,
       label: `${formatBeneficiaryName(beneficiary)} (archivé)`,
     }),
+  );
+
+  const selectedBeneficiaries = beneficiaryOptions.filter(({ id }) =>
+    selectedBeneficiaryIds.includes(id),
   );
 
   return (
@@ -246,14 +257,18 @@ function AppointmentFields({
           legend="Bénéficiaires concernés (facultatif)"
           name="beneficiaryIds"
           options={beneficiaryOptions}
-          defaultChecked={
-            appointment?.beneficiaries.map(({ id }) => id) ??
-            defaultBeneficiaryIds
-          }
+          defaultChecked={initialBeneficiaryIds}
+          onChange={setSelectedBeneficiaryIds}
           searchLabel="Rechercher un bénéficiaire"
           emptyMessage="Aucun bénéficiaire actif."
         />
       </QueryState>
+
+      <LinkedNotesField
+        beneficiaries={selectedBeneficiaries}
+        defaultChecked={appointment?.notes.map(({ id }) => id) ?? []}
+        error={errors.noteIds}
+      />
 
       <Field label="Description" error={errors.description}>
         {(control) => (

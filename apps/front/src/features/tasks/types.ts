@@ -1,3 +1,4 @@
+import type { LinkedNote } from '@/features/notes/note-link';
 import type { Tone } from '@/components/ui/tones';
 import type { BeneficiarySummary, Person } from '@/lib/types';
 
@@ -35,7 +36,7 @@ export type TaskDetails = Task & {
   createdAt: string;
   createdBy: Person;
   subtasks: Subtask[];
-  notes: { id: number; title: string | null }[];
+  notes: LinkedNote[];
 };
 
 export const taskStatusTones: Record<TaskStatus, Tone> = {

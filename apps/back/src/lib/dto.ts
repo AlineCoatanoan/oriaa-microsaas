@@ -42,17 +42,23 @@ export function toSubtaskDto(subtask: Subtask) {
   };
 }
 
-type NoteLink = { note: { note_id: number; title: string | null } };
+type NoteLink = {
+  note: { note_id: number; title: string | null; beneficiary_id: number };
+};
 
 /** Notes liées à récupérer avec Prisma. */
 export const noteLinksInclude = {
-  include: { note: { select: { note_id: true, title: true } } },
+  include: {
+    note: { select: { note_id: true, title: true, beneficiary_id: true } },
+  },
 };
 
 /** Format d'une note liée renvoyé au front. */
 export const toNoteSummary = ({ note }: NoteLink) => ({
   id: note.note_id,
   title: note.title,
+  // Pour le lien vers la note, ouverte dans le dossier du bénéficiaire
+  beneficiaryId: note.beneficiary_id,
 });
 
 /** Informations de l'utilisateur exposées au front (jamais le mot de passe). */
